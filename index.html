@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parcours Interactif - Bloc 6 (SD) : RNCP36287BC06</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Midnight Amber (Dark Slate/Amber, Light Slate Text, Amber Accent) -->
+    <!-- Application Structure Plan: An enhanced interactive dashboard. The top section presents the 3 core competencies as clickable cards. Clicking a card reveals a detailed accordion below, now enriched with more detailed, concrete examples to clarify expectations. Below this, a new interactive quiz module tests understanding with a step-by-step, feedback-driven flow. This structure separates learning from assessment while keeping everything on one page for a cohesive experience. -->
+    <!-- Visualization & Content Choices: Competencies are interactive cards (HTML/CSS/JS). Examples are integrated as styled blockquotes. The quiz is a custom JS component showing one question at a time. Goal: Organize/Inform/Assess. Method: Vanilla JS for all interactions. Interaction: Click-to-reveal details, click-to-answer quiz. Justification: This multi-layered approach allows users to first learn and explore, then self-assess their understanding in a guided manner, reinforcing the key certification vocabulary. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .pathway-item {
+            transition: all 0.3s ease;
+        }
+        .pathway-item.active {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(251 191 36 / 0.1), 0 4px 6px -4px rgb(251 191 36 / 0.1);
+        }
+        .details-section {
+            display: none;
+            border-left: 3px solid;
+            transition: all 0.5s ease-in-out;
+        }
+        .details-section.show {
+            display: block;
+        }
+        .quiz-option.correct {
+            background-color: #16a34a; /* green-600 */
+            color: white;
+            border-color: #15803d; /* green-700 */
+        }
+        .quiz-option.incorrect {
+            background-color: #dc2626; /* red-600 */
+            color: white;
+            border-color: #b91c1c; /* red-700 */
+        }
+        .quiz-option:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        .shake {
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-300">
+
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <header class="text-center mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-amber-400">📝 Bloc 6 (Spé. SD) : RNCP36287BC06</h1>
+            <p class="mt-2 text-lg text-slate-300">Concevoir et mettre en œuvre de la stratégie de communication</p>
+            <p class="mt-4 max-w-3xl mx-auto text-slate-400">
+                Cette spécialisation est axée sur la création de valeur par le contenu. Vous apprendrez à développer une stratégie de marque forte, à la promouvoir efficacement et à innover pour vous démarquer.
+            </p>
+        </header>
+
+        <main>
+            <div id="pathway-container" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            </div>
+
+            <div id="details-container" class="mt-10">
+            </div>
+        </main>
+
+        <section id="quiz-section" class="mt-20 bg-slate-800 p-8 rounded-lg shadow-inner">
+            <div id="quiz-intro" class="text-center">
+                <h2 class="text-2xl font-bold text-amber-400">🎓 Testez votre compréhension</h2>
+                <p class="mt-2 text-slate-400">Avez-vous bien compris les attentes de ce bloc ? Répondez à ces 7 questions pour le vérifier.</p>
+                <button id="start-quiz-btn" class="mt-6 bg-amber-500 text-slate-900 font-bold py-2 px-6 rounded-lg hover:bg-amber-400 transition-colors">Commencer le Quiz</button>
+            </div>
+            <div id="quiz-container" class="hidden">
+                <div id="question-container" class="mb-6">
+                    <p id="question-text" class="text-xl font-semibold text-slate-100"></p>
+                </div>
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                </div>
+                <div id="feedback-container" class="mt-6 p-4 rounded-lg hidden">
+                    <p id="feedback-text" class="font-semibold"></p>
+                    <p id="feedback-explanation" class="mt-2 text-sm"></p>
+                </div>
+                <div class="mt-6 text-right">
+                    <button id="next-question-btn" class="bg-slate-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-slate-500 transition-colors hidden">Question Suivante →</button>
+                </div>
+            </div>
+             <div id="quiz-end" class="text-center hidden">
+                <h2 class="text-2xl font-bold text-green-400">🎉 Bravo ! Vous avez terminé le quiz !</h2>
+                <p class="mt-2 text-slate-300">Vous avez maintenant une vision claire des compétences et livrables attendus pour ce bloc.</p>
+                <button id="restart-quiz-btn" class="mt-6 bg-amber-500 text-slate-900 font-bold py-2 px-6 rounded-lg hover:bg-amber-400 transition-colors">Recommencer</button>
+            </div>
+        </section>
+
+        <footer class="text-center mt-16 text-sm text-slate-500">
+            <p>Outil d'aide à la visualisation du parcours de certification.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const pathwayData = [
+                {
+                    id: 1,
+                    competency: "Élaborer une stratégie de Brand Content",
+                    icon: "📖",
+                    description: "Le Brand Content (contenu de marque) ne consiste pas à parler de ses produits, mais à créer des contenus utiles, intéressants ou divertissants pour sa cible. L'objectif est de transformer la marque en un média pour attirer et fidéliser une audience, qui deviendra ensuite cliente.",
+                    example: {
+                        title: "Exemple Concret 💡",
+                        details: "Pour 'ArtisanFrais', au lieu de dire 'achetez nos paniers', une stratégie de contenu serait de créer un blog avec des 'recettes de saison faciles', ou une série de vidéos sur 'comment bien choisir ses légumes'. Vous présentez un calendrier éditorial sur 3 mois, les thèmes à aborder et les KPIs (ex: nombre de visiteurs sur le blog)."
+                    },
+                    evaluations: [
+                        { 
+                            title: "Mise en situation : Stratégie de contenu",
+                            details: "Vous devez présenter une stratégie de contenu répondant aux besoins d'un commanditaire."
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    competency: "Promouvoir une solution digitale",
+                    icon: "🚀",
+                    description: "Avoir un super site ou une super application ne sert à rien si personne ne la trouve. Cette compétence consiste à mettre en place des actions pour générer du trafic qualifié, en utilisant le référencement (naturel SEO ou payant SEA) et des campagnes de communication ciblées.",
+                    example: {
+                        title: "Exemple Concret 💡",
+                        details: "Pour promouvoir l'application 'ArtisanFrais', votre stratégie pourrait inclure :<br>• <strong>SEO :</strong> Optimiser le site web sur les mots-clés 'panier bio Clichy'.<br>• <strong>SEA :</strong> Lancer une campagne Google Ads avec un budget de 10€/jour sur ces mêmes mots-clés.<br>• <strong>Campagne :</strong> Créer une campagne sur les réseaux sociaux pour inciter au téléchargement de l'app."
+                    },
+                    evaluations: [
+                        { 
+                            title: "Mise en situation : Stratégie de promotion",
+                            details: "Vous devez proposer une stratégie de promotion d’une solution informatique, d'un produit ou d'un site internet auprès d’une cible client."
+                        }
+                    ]
+                },
+                {
+                    id: 3,
+                    competency: "Produire un contenu différenciant",
+                    icon: "✨",
+                    description: "Le web est saturé de contenus. Se différencier, c'est trouver un angle, un format ou un ton innovant qui vous fera sortir du lot. Il faut maîtriser l'écriture, comprendre les codes de chaque plateforme et oser être créatif pour se positionner comme un précurseur.",
+                    example: {
+                        title: "Exemple Concret 💡",
+                        details: "Sujet imposé : 'les bienfaits de la carotte'. Au lieu d'un article de blog classique, votre communication innovante pourrait être un 'Carot-o-scope' : un horoscope humoristique mensuel où chaque signe est associé à une recette de carotte. Vous décrivez la technique (storytelling, gamification) et la méthodologie (ton décalé pour Instagram)."
+                    },
+                    evaluations: [
+                        { 
+                            title: "Mise en situation : Communication innovante",
+                            details: "Vous devez proposer une communication innovante et différenciante sur un sujet imposé, et décrire les techniques, connaissances et méthodologies mobilisées."
+                        }
+                    ]
+                }
+            ];
+
+            const pathwayContainer = document.getElementById('pathway-container');
+            const detailsContainer = document.getElementById('details-container');
+
+            pathwayData.forEach(item => {
+                const pathwayItem = document.createElement('div');
+                pathwayItem.className = 'pathway-item cursor-pointer bg-slate-800 p-6 rounded-lg shadow-md hover:shadow-xl border-b-4 border-slate-700 hover:border-amber-500';
+                pathwayItem.dataset.id = item.id;
+                pathwayItem.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="text-3xl mr-4">${item.icon}</div>
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-100">${item.competency}</h3>
+                        </div>
+                    </div>
+                `;
+                pathwayContainer.appendChild(pathwayItem);
+
+                const detailsSection = document.createElement('div');
+                detailsSection.id = `details-${item.id}`;
+                detailsSection.className = 'details-section bg-slate-800/50 p-8 rounded-lg shadow-lg border-amber-500';
+                
+                let evaluationsHtml = '';
+                item.evaluations.forEach(evaluation => {
+                    evaluationsHtml += `
+                        <div class="mt-4">
+                            <h4 class="font-bold text-xl text-amber-400">${evaluation.title}</h4>
+                            <p class="mt-2 text-slate-300">${evaluation.details}</p>
+                        </div>
+                    `;
+                });
+
+                detailsSection.innerHTML = `
+                    <div class="flex items-start">
+                         <div class="text-5xl mr-6">${item.icon}</div>
+                         <div>
+                            <h3 class="font-bold text-2xl text-slate-100">${item.competency}</h3>
+                            <p class="mt-2 text-slate-400">${item.description}</p>
+                         </div>
+                    </div>
+                    <blockquote class="mt-6 p-4 bg-slate-700/50 border-l-4 border-amber-400 rounded-r-lg">
+                        <p class="font-bold text-amber-300">${item.example.title}</p>
+                        <p class="mt-1 text-slate-300 italic">${item.example.details}</p>
+                    </blockquote>
+                    <hr class="my-6 border-slate-700">
+                    <div>
+                        <h4 class="font-semibold text-xl text-slate-200">Modalités d'évaluation associées</h4>
+                        ${evaluationsHtml}
+                    </div>
+                `;
+                detailsContainer.appendChild(detailsSection);
+            });
+
+            const pathwayItems = document.querySelectorAll('.pathway-item');
+            const allDetailsSections = document.querySelectorAll('.details-section');
+
+            pathwayItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const targetId = this.dataset.id;
+                    const targetDetails = document.getElementById(`details-${targetId}`);
+                    const wasActive = this.classList.contains('active');
+                    pathwayItems.forEach(i => i.classList.remove('active', 'border-amber-500'));
+                    allDetailsSections.forEach(s => s.classList.remove('show'));
+                    if (!wasActive) {
+                        this.classList.add('active', 'border-amber-500');
+                        targetDetails.classList.add('show');
+                    }
+                });
+            });
+
+            // --- QUIZ LOGIC ---
+            const quizData = [
+                {
+                    question: "Quel est l'objectif principal d'une stratégie de 'Brand Content' ?",
+                    options: ["Vendre un produit directement", "Publier des fiches techniques", "Créer du contenu intéressant pour attirer et fidéliser une audience", "Répondre aux appels d'offres"],
+                    correct: 2,
+                    explanation: "Exactement. Le Brand Content vise à construire une relation avec la cible en lui offrant de la valeur (information, divertissement) avant même de chercher à lui vendre quelque chose."
+                },
+                {
+                    question: "Le sigle 'SEO' dans la promotion d'un site web signifie...",
+                    options: ["Service d'Envoi d'Offres", "Stratégie d'Emailing Optimisée", "Search Engine Optimization (Optimisation pour les Moteurs de Recherche)", "Social Engagement Office"],
+                    correct: 2,
+                    explanation: "C'est ça. Le SEO, ou référencement naturel, regroupe toutes les techniques qui visent à améliorer la position d'un site sur les pages de résultats de Google (et autres moteurs) sans payer directement le moteur de recherche."
+                },
+                {
+                    question: "Produire un contenu 'différenciant', c'est avant tout chercher à être...",
+                    options: ["Le plus long", "Le plus technique", "Original et mémorable", "Le moins cher à produire"],
+                    correct: 2,
+                    explanation: "Parfait. Dans un monde de surinformation, la différenciation est la clé. Il s'agit de trouver un angle, un ton ou un format unique pour que votre contenu ne soit pas noyé dans la masse."
+                },
+                {
+                    question: "Une stratégie de promotion doit toujours tenir compte de deux éléments cruciaux :",
+                    options: ["La météo et le cours de la bourse", "L'ADN de la marque et le budget alloué", "Le nombre d'employés et la taille des bureaux", "L'âge du capitaine et la couleur du logo"],
+                    correct: 1,
+                    explanation: "Très bien. Toute action de promotion doit être cohérente avec l'image de la marque (son ADN) et réalisable avec les moyens financiers disponibles (le budget). Ce sont les deux garde-fous de votre stratégie."
+                },
+                 {
+                    question: "Lequel de ces formats est un bon exemple de Brand Content pour une marque de sport ?",
+                    options: ["Une grille tarifaire des produits", "Un tutoriel vidéo '5 exercices pour se muscler le dos'", "Le rapport annuel de l'entreprise", "Les conditions générales de vente"],
+                    correct: 1,
+                    explanation: "Excellent ! Le tutoriel vidéo ne vend rien directement, mais il est utile pour la cible, positionne la marque comme une experte et crée un lien de confiance. C'est l'essence même du Brand Content."
+                },
+                {
+                    question: "La différence entre le SEO (naturel) et le SEA (payant) est que...",
+                    options: ["Le SEO est plus rapide que le SEA", "Le SEA garantit d'être premier pour toujours", "Le SEA consiste à payer pour apparaître dans les résultats, alors que le SEO est 'gratuit'", "Le SEO ne fonctionne que sur Instagram"],
+                    correct: 2,
+                    explanation: "Juste. Le SEA (Search Engine Advertising) c'est de la publicité, comme Google Ads. On paie pour être visible. Le SEO est un travail de fond sur le contenu et la technique du site pour plaire aux algorithmes des moteurs de recherche. Il est 'gratuit' dans le sens où l'on ne paie pas Google, mais il demande du temps et des compétences."
+                },
+                {
+                    question: "Pour proposer une communication 'innovante', que devez-vous décrire dans votre évaluation ?",
+                    options: ["Uniquement le résultat final", "Le budget que cela a coûté", "Les techniques, connaissances et méthodologies mobilisées", "Votre CV"],
+                    correct: 2,
+                    explanation: "Absolument. L'innovation doit être expliquée. Il ne suffit pas de présenter une idée originale, il faut démontrer la réflexion derrière : quelle technique de storytelling avez-vous utilisée ? Quelle connaissance de la cible ? Quelle méthodologie de créativité ?"
+                }
+            ];
+
+            const startBtn = document.getElementById('start-quiz-btn');
+            const quizIntro = document.getElementById('quiz-intro');
+            const quizContainer = document.getElementById('quiz-container');
+            const quizEnd = document.getElementById('quiz-end');
+            const restartBtn = document.getElementById('restart-quiz-btn');
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const feedbackContainer = document.getElementById('feedback-container');
+            const feedbackText = document.getElementById('feedback-text');
+            const feedbackExplanation = document.getElementById('feedback-explanation');
+            const nextBtn = document.getElementById('next-question-btn');
+            
+            let currentQuestionIndex = 0;
+            let answered = false;
+            let timerInterval;
+
+            function startQuiz() {
+                currentQuestionIndex = 0;
+                quizIntro.classList.add('hidden');
+                quizEnd.classList.add('hidden');
+                quizContainer.classList.remove('hidden');
+                displayQuestion();
+            }
+
+            function displayQuestion() {
+                answered = false;
+                const question = quizData[currentQuestionIndex];
+                questionText.textContent = `Question ${currentQuestionIndex + 1}/${quizData.length}: ${question.question}`;
+                optionsContainer.innerHTML = '';
+                feedbackContainer.classList.add('hidden');
+                nextBtn.classList.add('hidden');
+                clearInterval(timerInterval);
+
+                question.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.dataset.index = index;
+                    button.className = "quiz-option w-full p-4 bg-slate-700 rounded-lg text-left hover:bg-slate-600 transition-colors";
+                    button.addEventListener('click', handleOptionClick);
+                    optionsContainer.appendChild(button);
+                });
+            }
+
+            function handleOptionClick(e) {
+                if (answered) return;
+                answered = true;
+
+                const selectedIndex = parseInt(e.target.dataset.index);
+                const question = quizData[currentQuestionIndex];
+
+                if (selectedIndex === question.correct) {
+                    e.target.classList.add('correct');
+                    feedbackContainer.className = 'mt-6 p-4 rounded-lg bg-green-900/50';
+                    feedbackText.textContent = "✅ Bonne réponse !";
+                    feedbackExplanation.textContent = question.explanation;
+                    nextBtn.classList.remove('hidden');
+                } else {
+                    e.target.classList.add('incorrect');
+                    feedbackContainer.className = 'mt-6 p-4 rounded-lg bg-red-900/50 shake';
+                    feedbackText.textContent = "❌ Incorrect.";
+                    
+                    const allOptions = optionsContainer.querySelectorAll('.quiz-option');
+                    allOptions.forEach(btn => btn.disabled = true);
+
+                    let timeLeft = 60;
+                    feedbackExplanation.innerHTML = `Relisez attentivement le document. Vous pourrez retenter dans <strong>${timeLeft}</strong> secondes.`;
+
+                    timerInterval = setInterval(() => {
+                        timeLeft--;
+                        feedbackExplanation.innerHTML = `Relisez attentivement le document. Vous pourrez retenter dans <strong>${timeLeft}</strong> secondes.`;
+                        if (timeLeft <= 0) {
+                            clearInterval(timerInterval);
+                            feedbackContainer.classList.add('hidden');
+                            e.target.classList.remove('incorrect');
+                            allOptions.forEach(btn => btn.disabled = false);
+                            answered = false;
+                        }
+                    }, 1000);
+                }
+            }
+
+            function nextQuestion() {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizData.length) {
+                    displayQuestion();
+                } else {
+                    quizContainer.classList.add('hidden');
+                    quizEnd.classList.remove('hidden');
+                }
+            }
+            
+            startBtn.addEventListener('click', startQuiz);
+            nextBtn.addEventListener('click', nextQuestion);
+            restartBtn.addEventListener('click', startQuiz);
+        });
+    </script>
+</body>
+</html>
